@@ -1,0 +1,80 @@
+/* 看板 · 中文办公风设计 Token —— 所有组件只引用这些变量 */
+:root {
+  /* 主色 */
+  --kb-primary: #2B6AF5;
+  --kb-primary-hover: #4A82F7;
+  --kb-primary-active: #1F55D6;
+  --kb-primary-bg: #EBF1FE;
+
+  /* 背景层级：页面 → 列 → 卡片 */
+  --kb-bg-page: #F5F6F8;
+  --kb-bg-column: #EDEFF3;
+  --kb-bg-card: #FFFFFF;
+  --kb-bg-hover: #F2F3F5;
+
+  /* 文字 */
+  --kb-text-1: #1F2329;
+  --kb-text-2: #646A73;
+  --kb-text-3: #8F959E;
+  --kb-text-inverse: #FFFFFF;
+
+  /* 边框 */
+  --kb-border: #DEE0E3;
+  --kb-border-light: #EBECEE;
+
+  /* 语义色 */
+  --kb-success: #2EA121;
+  --kb-success-bg: #E8F6E6;
+  --kb-warning: #F08A00;
+  --kb-warning-bg: #FEF3E2;
+  --kb-danger: #E5483D;
+  --kb-danger-bg: #FDECEB;
+  --kb-neutral: #646A73;
+  --kb-neutral-bg: #EFF0F1;
+
+  /* 标签扩展色（浅底 + 深字成对使用） */
+  --kb-tag-purple: #7B4FD6;  --kb-tag-purple-bg: #F1ECFC;
+  --kb-tag-cyan:   #0F8FA8;  --kb-tag-cyan-bg:   #E5F5F8;
+
+  /* 字体 */
+  --kb-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+             "Hiragino Sans GB", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  --kb-fs-title: 20px;   --kb-lh-title: 28px;
+  --kb-fs-section: 16px; --kb-lh-section: 24px;
+  --kb-fs-body: 14px;    --kb-lh-body: 22px;
+  --kb-fs-caption: 12px; --kb-lh-caption: 20px;
+
+  /* 间距（4 的倍数） */
+  --kb-space-1: 4px;
+  --kb-space-2: 8px;
+  --kb-space-3: 12px;
+  --kb-space-4: 16px;
+  --kb-space-6: 24px;
+  --kb-space-8: 32px;
+
+  /* 圆角 */
+  --kb-radius-sm: 4px;
+  --kb-radius-md: 6px;
+  --kb-radius-lg: 8px;
+
+  /* 阴影 */
+  --kb-shadow-1: 0 1px 2px rgba(31, 35, 41, 0.06);
+  --kb-shadow-2: 0 4px 12px rgba(31, 35, 41, 0.10);
+  --kb-shadow-3: 0 8px 24px rgba(31, 35, 41, 0.14);
+
+  /* 尺寸 */
+  --kb-header-h: 56px;
+  --kb-toolbar-h: 48px;
+  --kb-column-w: 280px;
+  --kb-drawer-w: 560px;
+  --kb-control-h: 32px;
+  --kb-control-h-sm: 24px;
+
+  /* 动效 */
+  --kb-ease: cubic-bezier(0.2, 0, 0, 1);
+  --kb-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --kb-duration: 0ms; }
+}

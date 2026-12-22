@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看板示例 · 中文办公风</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--kb-font); font-size: var(--kb-fs-body); line-height: var(--kb-lh-body);
+         color: var(--kb-text-1); background: var(--kb-bg-page); font-variant-numeric: tabular-nums;
+         height: 100vh; display: flex; flex-direction: column; }
+  button { font: inherit; cursor: pointer; }
+
+  /* 顶部栏 */
+  .header { height: var(--kb-header-h); background: var(--kb-bg-card); border-bottom: 1px solid var(--kb-border);
+            display: flex; align-items: center; padding: 0 var(--kb-space-6); gap: var(--kb-space-3); flex-shrink: 0; }
+  .header h1 { font-size: var(--kb-fs-title); line-height: var(--kb-lh-title); font-weight: 600; }
+  .star { color: var(--kb-text-3); border: 0; background: none; font-size: 16px; }
+  .spacer { flex: 1; }
+  .search { width: 240px; height: var(--kb-control-h); border: 1px solid var(--kb-border); border-radius: var(--kb-radius-sm);
+            padding: 0 var(--kb-space-3); font: inherit; color: var(--kb-text-1); background: var(--kb-bg-card); }
+  .search::placeholder { color: var(--kb-text-3); }
+  .search:focus { outline: none; border-color: var(--kb-primary); }
+
+  .btn { height: var(--kb-control-h); padding: 0 var(--kb-space-3); border-radius: var(--kb-radius-sm);
+         border: 1px solid var(--kb-border); background: var(--kb-bg-card); color: var(--kb-text-1);
+         transition: all var(--kb-duration) var(--kb-ease); white-space: nowrap; }
+  .btn:hover { background: var(--kb-bg-hover); }
+  .btn-primary { background: var(--kb-primary); border-color: var(--kb-primary); color: var(--kb-text-inverse); }
+  .btn-primary:hover { background: var(--kb-primary-hover); border-color: var(--kb-primary-hover); }
+  .btn-text { border-color: transparent; background: none; color: var(--kb-text-2); }
+  .btn-text:hover { color: var(--kb-primary); background: none; }
+
+  /* 头像 */
+  .avatars { display: flex; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 12px; color: #fff; border: 2px solid var(--kb-bg-card); margin-left: -6px; flex-shrink: 0; }
+  .avatars .avatar:first-child { margin-left: 0; }
+  .avatar.sm { width: 20px; height: 20px; font-size: 11px; border-width: 0; margin: 0; }
+  .a1 { background: #5B8FF9; } .a2 { background: #5AD8A6; } .a3 { background: #F6BD16; }
+  .a4 { background: #E8684A; } .a5 { background: #9270CA; } .more { background: var(--kb-neutral-bg); color: var(--kb-text-2); }
+
+  /* 筛选栏 */
+  .toolbar { height: var(--kb-toolbar-h); display: flex; align-items: center; gap: var(--kb-space-2);
+             padding: 0 var(--kb-space-6); flex-shrink: 0; }
+  .chip { height: 24px; padding: 0 var(--kb-space-2); border-radius: 12px; background: var(--kb-primary-bg);
+          color: var(--kb-primary); font-size: var(--kb-fs-caption); display: inline-flex; align-items: center; gap: 4px; }
+  .chip button { border: 0; background: none; color: inherit; }
+
+  /* 看板 */
+  .board { flex: 1; display: flex; gap: var(--kb-space-3); padding: 0 var(--kb-space-6) var(--kb-space-6);
+           overflow-x: auto; align-items: flex-start; }
+  .column { width: var(--kb-column-w); flex-shrink: 0; background: var(--kb-bg-column); border-radius: var(--kb-radius-lg);
+            padding: var(--kb-space-2); display: flex; flex-direction: column; max-height: 100%; }
+  .col-head { display: flex; align-items: center; gap: var(--kb-space-2); padding: var(--kb-space-1) var(--kb-space-1) var(--kb-space-2); }
+  .col-head h2 { font-size: var(--kb-fs-body); font-weight: 600; }
+  .count { font-size: var(--kb-fs-caption); color: var(--kb-text-2); background: var(--kb-bg-card);
+           border-radius: 10px; padding: 0 6px; line-height: 18px; }
+  .count.over { color: var(--kb-danger); }
+  .col-actions { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity var(--kb-duration); }
+  .column:hover .col-actions, .col-actions:focus-within { opacity: 1; }
+  .icon-btn { width: 24px; height: 24px; border: 0; border-radius: var(--kb-radius-sm); background: none; color: var(--kb-text-2); }
+  .icon-btn:hover { background: var(--kb-border-light); }
+  .cards { display: flex; flex-direction: column; gap: var(--kb-space-2); overflow-y: auto; min-height: 40px; }
+  .add-task { margin-top: var(--kb-space-2); text-align: left; padding: var(--kb-space-1) var(--kb-space-2); }
+  .empty { color: var(--kb-text-3); font-size: var(--kb-fs-caption); text-align: center; padding: var(--kb-space-6) 0; }
+
+  /* 卡片 */
+  .card { background: var(--kb-bg-card); border-radius: var(--kb-radius-md); padding: var(--kb-space-3);
+          box-shadow: var(--kb-shadow-1); border: 1px solid transparent; position: relative; cursor: grab;
+          transition: box-shadow var(--kb-duration) var(--kb-ease), border-color var(--kb-duration); }
+  .card:hover { box-shadow: var(--kb-shadow-2); border-color: rgba(43,106,245,.25); }
+  .card:focus-visible { outline: 2px solid var(--kb-primary); outline-offset: 1px; }
+  .card.p-urgent::before, .card.p-high::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+          width: 3px; border-radius: 0 2px 2px 0; }
+  .card.p-urgent::before { background: var(--kb-danger); }
+  .card.p-high::before { background: var(--kb-warning); }
+  .card.dragging { transform: rotate(2deg); box-shadow: var(--kb-shadow-2); opacity: .9; }
+  .placeholder { border: 1px dashed var(--kb-border); border-radius: var(--kb-radius-md); height: 64px; background: rgba(255,255,255,.4); }
+  .tags { display: flex; gap: 4px; margin-bottom: var(--kb-space-2); flex-wrap: wrap; }
+  .tag { height: 20px; padding: 0 6px; border-radius: var(--kb-radius-sm); font-size: var(--kb-fs-caption); line-height: 20px; }
+  .t-blue { background: var(--kb-primary-bg); color: var(--kb-primary); }
+  .t-green { background: var(--kb-success-bg); color: var(--kb-success); }
+  .t-purple { background: var(--kb-tag-purple-bg); color: var(--kb-tag-purple); }
+  .t-cyan { background: var(--kb-tag-cyan-bg); color: var(--kb-tag-cyan); }
+  .t-gray { background: var(--kb-neutral-bg); color: var(--kb-neutral); }
+  .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { display: flex; align-items: center; gap: var(--kb-space-2); margin-top: var(--kb-space-2);
+          font-size: var(--kb-fs-caption); line-height: var(--kb-lh-caption); color: var(--kb-text-2); }
+  .meta .avatar { margin-left: auto; }
+  .due { padding: 0 4px; border-radius: var(--kb-radius-sm); }
+  .due.overdue { color: var(--kb-danger); background: var(--kb-danger-bg); }
+  .due.soon { color: var(--kb-warning); }
+  .due.done { color: var(--kb-text-3); text-decoration: line-through; }
+  .card.is-done .title { color: var(--kb-text-2); }
+</style>
+</head>
+<body>
+  <header class="header">
+    <h1>产品迭代 · 12月</h1>
+    <button class="star" aria-label="收藏" title="收藏">☆</button>
+    <div class="spacer"></div>
+    <input class="search" type="search" placeholder="搜索任务、成员" aria-label="搜索">
+    <button class="btn">筛选</button>
+    <div class="avatars" aria-label="成员">
+      <span class="avatar a1">明</span><span class="avatar a2">婷</span><span class="avatar a3">伟</span><span class="avatar a4">丽</span><span class="avatar more">+3</span>
+    </div>
+    <button class="btn btn-primary">新建任务</button>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn">分组：状态</button>
+    <button class="btn">排序：截止日期</button>
+    <span class="chip">负责人：我 <button aria-label="清除负责人筛选">×</button></span>
+    <span class="chip">优先级：紧急、高 <button aria-label="清除优先级筛选">×</button></span>
+    <button class="btn btn-text">清除全部</button>
+  </div>
+
+  <main class="board">
+    <section class="column" aria-label="待处理">
+      <div class="col-head"><h2>待处理</h2><span class="count">4</span>
+        <div class="col-actions"><button class="icon-btn" aria-label="在此列添加任务" title="添加任务">+</button><button class="icon-btn" aria-label="列操作" title="更多">⋯</button></div></div>
+      <div class="cards">
+        <article class="card p-urgent" tabindex="0">
+          <div class="tags"><span class="tag t-blue">前端</span><span class="tag t-purple">设计</span></div>
+          <div class="title">首页改版：重新设计数据概览模块的卡片布局</div>
+          <div class="meta"><span class="due overdue">已逾期 · 12月20日</span><span>☑ 1/4</span><span class="avatar sm a1">明</span></div>
+        </article>
+        <article class="card" tabindex="0">
+          <div class="title">整理用户访谈记录并输出结论</div>
+          <div class="meta"><span class="due">12月28日</span><span>💬 3</span><span class="avatar sm a2">婷</span></div>
+        </article>
+        <article class="card p-high" tabindex="0">
+          <div class="tags"><span class="tag t-cyan">后端</span></div>
+          <div class="title">导出 Excel 接口支持按自定义字段排序</div>
+          <div class="meta"><span class="due soon">明天</span><span>📎 2</span><span class="avatar sm a3">伟</span></div>
+        </article>
+        <article class="card" tabindex="0">
+          <div class="tags"><span class="tag t-gray">文档</span></div>
+          <div class="title">更新新人入职手册中的权限申请流程</div>
+          <div class="meta"><span class="due">1月5日</span><span class="avatar sm a4">丽</span></div>
+        </article>
+      </div>
+      <button class="btn btn-text add-task">+ 添加任务</button>
+    </section>
+
+    <section class="column" aria-label="进行中">
+      <div class="col-head"><h2>进行中</h2><span class="count over" title="超出 WIP 上限">6 / 5</span>
+        <div class="col-actions"><button class="icon-btn" aria-label="在此列添加任务" title="添加任务">+</button><button class="icon-btn" aria-label="列操作" title="更多">⋯</button></div></div>
+      <div class="cards">
+        <article class="card p-high dragging" tabindex="0">
+          <div class="tags"><span class="tag t-blue">前端</span></div>
+          <div class="title">看板拖拽排序：支持跨列移动与键盘操作</div>
+          <div class="meta"><span class="due">今天</span><span>☑ 3/5</span><span>💬 8</span><span class="avatar sm a1">明</span></div>
+        </article>
+        <div class="placeholder" aria-hidden="true"></div>
+        <article class="card" tabindex="0">
+          <div class="tags"><span class="tag t-purple">设计</span><span class="tag t-gray">规范</span><span class="tag t-gray">+2</span></div>
+          <div class="title">统一全站空状态与加载状态样式</div>
+          <div class="meta"><span class="due">12月26日</span><span class="avatar sm a5">芳</span></div>
+        </article>
+        <article class="card" tabindex="0">
+          <div class="title">评估第三方日历组件的性能与兼容性，输出选型对比表格，供周会讨论决定</div>
+          <div class="meta"><span class="due">12月30日</span><span>📎 1</span><span class="avatar sm a3">伟</span></div>
+        </article>
+      </div>
+      <button class="btn btn-text add-task">+ 添加任务</button>
+    </section>
+
+    <section class="column" aria-label="待验收">
+      <div class="col-head"><h2>待验收</h2><span class="count">0</span>
+        <div class="col-actions"><button class="icon-btn" aria-label="在此列添加任务" title="添加任务">+</button><button class="icon-btn" aria-label="列操作" title="更多">⋯</button></div></div>
+      <div class="cards"><p class="empty">暂无任务，拖入或点击下方添加</p></div>
+      <button class="btn btn-text add-task">+ 添加任务</button>
+    </section>
+
+    <section class="column" aria-label="已完成">
+      <div class="col-head"><h2>已完成</h2><span class="count">12</span>
+        <div class="col-actions"><button class="icon-btn" aria-label="在此列添加任务" title="添加任务">+</button><button class="icon-btn" aria-label="列操作" title="更多">⋯</button></div></div>
+      <div class="cards">
+        <article class="card is-done" tabindex="0">
+          <div class="tags"><span class="tag t-green">已上线</span></div>
+          <div class="title">登录页支持扫码登录</div>
+          <div class="meta"><span class="due done">12月18日</span><span>☑ 4/4</span><span class="avatar sm a2">婷</span></div>
+        </article>
+        <article class="card is-done" tabindex="0">
+          <div class="title">修复列表页分页跳转后筛选条件丢失</div>
+          <div class="meta"><span class="due done">12月17日</span><span class="avatar sm a4">丽</span></div>
+        </article>
+      </div>
+      <button class="btn btn-text add-task">+ 添加任务</button>
+    </section>
+  </main>
+</body>
+</html>
